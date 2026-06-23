@@ -1,0 +1,14 @@
+# Nunca subir o arquivo com as senhas reais
+.env
+
+# Certificados locais gerados pelo mkcert (nunca subir para o GitHub)
+certs/
+
+# Dependencias do Node (sao reinstaladas pelo Docker)
+node_modules/
+
+# Arquivos de log
+*.log
+
+# Arquivos de sistema
+.DS_Store

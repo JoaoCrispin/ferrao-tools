@@ -1,0 +1,16 @@
+# ========================================================
+# Configuração extra do MySQL — força UTF-8 em todas as camadas
+# (servidor, cliente, e conexões), para emojis e acentos
+# nunca serem corrompidos.
+# ========================================================
+
+[mysqld]
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+init_connect = 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci'
+
+[client]
+default-character-set = utf8mb4
+
+[mysql]
+default-character-set = utf8mb4
