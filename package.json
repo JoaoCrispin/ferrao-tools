@@ -1,0 +1,14 @@
+{
+  "name": "ferrao-tools",
+  "version": "1.0.0",
+  "description": "Loja de ferramentas — projeto academico DevOps, Cyberseg e Tech Forge",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "husky": "^9.0.0"
+  }
+}
