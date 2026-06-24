@@ -1,8 +1,3 @@
-// ========================================================
-// Rotas do carrinho: /api/carrinho
-// Todas exigem login (usam o middleware verificarLogin)
-// ========================================================
-
 const express = require('express');
 const pool = require('../db/conexao');
 const verificarLogin = require('../middleware-auth');
@@ -10,7 +5,6 @@ const verificarLogin = require('../middleware-auth');
 const router = express.Router();
 router.use(verificarLogin);
 
-// Lista os itens do carrinho do usuário logado
 router.get('/', async (req, res) => {
   try {
     const [itens] = await pool.query(
@@ -28,7 +22,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Adiciona um produto ao carrinho (ou aumenta a quantidade se já existir)
 router.post('/', async (req, res) => {
   try {
     const { produto_id } = req.body;
@@ -50,7 +43,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Remove um item do carrinho
 router.delete('/:itemId', async (req, res) => {
   try {
     await pool.query(

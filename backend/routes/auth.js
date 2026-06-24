@@ -1,7 +1,3 @@
-// ========================================================
-// Rotas de autenticação: /api/auth/cadastro e /api/auth/login
-// ========================================================
-
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -9,7 +5,6 @@ const pool = require('../db/conexao');
 
 const router = express.Router();
 
-// ---------- CADASTRO ----------
 router.post('/cadastro', async (req, res) => {
   try {
     const { nome, email, senha } = req.body;
@@ -18,16 +13,14 @@ router.post('/cadastro', async (req, res) => {
       return res.status(400).json({ erro: 'Preencha nome, e-mail e senha.' });
     }
 
-    // Verifica se o e-mail já existe (regra de negócio: e-mail é único)
     const [existentes] = await pool.query(
       'SELECT id FROM usuarios WHERE email = ?',
       [email]
     );
     if (existentes.length > 0) {
-      return res.status(409).json({ erro: 'Esse e-mail já está cadastrado.' });
+      return res.status(409).json({ erro: 'Esse e-mail ja esta cadastrado.' });
     }
 
-    // Nunca guardamos a senha em texto puro — sempre o hash
     const senhaHash = await bcrypt.hash(senha, 10);
 
     const [resultado] = await pool.query(
@@ -52,7 +45,6 @@ router.post('/cadastro', async (req, res) => {
   }
 });
 
-// ---------- LOGIN ----------
 router.post('/login', async (req, res) => {
   try {
     const { email, senha } = req.body;
@@ -78,7 +70,7 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: usuario.id, nome: usuario.nome, email: usuario.email },
+      { id: usuario.id, nome: usuario.nome, email: usuario.email, is_admin: usuario.is_admin },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );

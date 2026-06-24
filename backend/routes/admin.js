@@ -1,9 +1,3 @@
-// ========================================================
-// Rotas administrativas: /api/admin/*
-// Exigem login E ser administrador (is_admin = TRUE)
-// CRUD completo de produtos + visão geral de pedidos
-// ========================================================
-
 const express = require('express');
 const pool = require('../db/conexao');
 const verificarLogin = require('../middleware-auth');
@@ -13,9 +7,6 @@ const router = express.Router();
 router.use(verificarLogin);
 router.use(verificarAdmin);
 
-// ---------- CRUD DE PRODUTOS ----------
-
-// Listar todos os produtos (admin vê tudo, igual a loja)
 router.get('/produtos', async (req, res) => {
   try {
     const [produtos] = await pool.query('SELECT * FROM produtos ORDER BY id DESC');
@@ -26,7 +17,6 @@ router.get('/produtos', async (req, res) => {
   }
 });
 
-// Cadastrar novo produto
 router.post('/produtos', async (req, res) => {
   try {
     const { nome, marca, categoria_slug, preco, preco_antigo, estrelas, avaliacoes } = req.body;
@@ -48,7 +38,6 @@ router.post('/produtos', async (req, res) => {
   }
 });
 
-// Editar produto existente
 router.put('/produtos/:id', async (req, res) => {
   try {
     const { nome, marca, categoria_slug, preco, preco_antigo, estrelas, avaliacoes } = req.body;
@@ -61,7 +50,7 @@ router.put('/produtos/:id', async (req, res) => {
     );
 
     if (resultado.affectedRows === 0) {
-      return res.status(404).json({ erro: 'Produto não encontrado.' });
+      return res.status(404).json({ erro: 'Produto nao encontrado.' });
     }
 
     res.json({ mensagem: 'Produto atualizado!' });
@@ -71,25 +60,21 @@ router.put('/produtos/:id', async (req, res) => {
   }
 });
 
-// Excluir produto
 router.delete('/produtos/:id', async (req, res) => {
   try {
     const [resultado] = await pool.query('DELETE FROM produtos WHERE id = ?', [req.params.id]);
 
     if (resultado.affectedRows === 0) {
-      return res.status(404).json({ erro: 'Produto não encontrado.' });
+      return res.status(404).json({ erro: 'Produto nao encontrado.' });
     }
 
-    res.json({ mensagem: 'Produto excluído!' });
+    res.json({ mensagem: 'Produto excluido!' });
   } catch (erro) {
     console.error('Erro ao excluir produto:', erro);
     res.status(500).json({ erro: 'Erro interno ao excluir produto.' });
   }
 });
 
-// ---------- VISÃO GERAL DE PEDIDOS ----------
-
-// Lista todos os pedidos de todos os clientes
 router.get('/pedidos', async (req, res) => {
   try {
     const [pedidos] = await pool.query(
@@ -114,7 +99,6 @@ router.get('/pedidos', async (req, res) => {
   }
 });
 
-// ---------- ESTATÍSTICAS RÁPIDAS DO PAINEL ----------
 router.get('/estatisticas', async (req, res) => {
   try {
     const [[{ total_produtos }]] = await pool.query('SELECT COUNT(*) AS total_produtos FROM produtos');
@@ -124,8 +108,8 @@ router.get('/estatisticas', async (req, res) => {
 
     res.json({ total_produtos, total_pedidos, total_clientes, faturamento });
   } catch (erro) {
-    console.error('Erro ao buscar estatísticas:', erro);
-    res.status(500).json({ erro: 'Erro interno ao buscar estatísticas.' });
+    console.error('Erro ao buscar estatisticas:', erro);
+    res.status(500).json({ erro: 'Erro interno ao buscar estatisticas.' });
   }
 });
 

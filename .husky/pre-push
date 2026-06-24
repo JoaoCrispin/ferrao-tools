@@ -1,12 +1,4 @@
 #!/bin/sh
-# ========================================================
-# pre-push: roda os testes E2E antes de enviar para o GitHub
-# Se algum teste falhar, o push e bloqueado automaticamente.
-#
-# IMPORTANTE: o projeto Docker precisa estar rodando
-# (docker compose up) para os testes funcionarem.
-# ========================================================
-
 echo ""
 echo "  Rodando testes E2E antes do push..."
 echo "  (certifique-se que o projeto esta rodando: docker compose up)"

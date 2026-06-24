@@ -1,19 +1,8 @@
-// ========================================================
-// Rotas de produtos e categorias
-// GET /api/produtos            → lista (aceita ?busca= e ?categoria=)
-// GET /api/produtos/categorias → lista as categorias da navegação
-// ========================================================
-
 const express = require('express');
 const pool = require('../db/conexao');
 
 const router = express.Router();
 
-// Lista produtos do catálogo — com busca e filtro de categoria opcionais
-// Exemplos:
-//   /api/produtos?busca=martelo
-//   /api/produtos?categoria=eletricas
-//   /api/produtos?busca=kit&categoria=epi
 router.get('/', async (req, res) => {
   try {
     const { busca, categoria } = req.query;
@@ -42,7 +31,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Lista as categorias usadas na barra de navegação
 router.get('/categorias', async (req, res) => {
   try {
     const [categorias] = await pool.query('SELECT * FROM categorias ORDER BY id');

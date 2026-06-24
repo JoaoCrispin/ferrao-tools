@@ -1,41 +1,26 @@
-// ========================================================
-// Cria a conta de administrador padrão, caso ainda não exista.
-// É chamado uma vez quando o servidor (server.js) inicia.
-// ========================================================
-
+require('dotenv').config();
+const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
-const pool = require('./db/conexao');
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ferraotools.com';
-const ADMIN_SENHA = process.env.ADMIN_SENHA || 'admin123';
+async function criarAdmin() {
+  const conexao = await mysql.createConnection({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+  });
 
-async function garantirContaAdmin() {
-  try {
-    const [existentes] = await pool.query(
-      'SELECT id FROM usuarios WHERE email = ?',
-      [ADMIN_EMAIL]
-    );
+  const senhaHash = await bcrypt.hash('admin123', 10);
 
-    if (existentes.length > 0) {
-      console.log('Conta admin já existe.');
-      return;
-    }
+  await conexao.query(
+    `INSERT INTO usuarios (nome, email, senha_hash, is_admin)
+     VALUES ('Admin', 'admin@ferraotools.com', ?, TRUE)
+     ON DUPLICATE KEY UPDATE is_admin = TRUE`,
+    [senhaHash]
+  );
 
-    const senhaHash = await bcrypt.hash(ADMIN_SENHA, 10);
-    await pool.query(
-      'INSERT INTO usuarios (nome, email, senha_hash, is_admin) VALUES (?, ?, ?, TRUE)',
-      ['Administrador', ADMIN_EMAIL, senhaHash]
-    );
-
-    console.log('Conta admin criada com sucesso!');
-    console.log('   E-mail: ' + ADMIN_EMAIL);
-    console.log('   Senha:  ' + ADMIN_SENHA);
-    console.log('   (Troque essa senha depois de testar — veja o README)');
-  } catch (erro) {
-    // Se o banco ainda não estiver pronto na primeira tentativa, tenta de novo em 3s
-    console.log('Aguardando banco de dados ficar pronto...');
-    setTimeout(garantirContaAdmin, 3000);
-  }
+  console.log('Admin criado: admin@ferraotools.com / admin123');
+  await conexao.end();
 }
 
-module.exports = garantirContaAdmin;
+criarAdmin().catch(console.error);

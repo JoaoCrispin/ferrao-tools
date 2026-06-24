@@ -1,8 +1,3 @@
-// ========================================================
-// Rotas de pedidos: /api/pedidos
-// Finaliza a compra (checkout) e lista o histórico do usuário
-// ========================================================
-
 const express = require('express');
 const pool = require('../db/conexao');
 const verificarLogin = require('../middleware-auth');
@@ -10,8 +5,6 @@ const verificarLogin = require('../middleware-auth');
 const router = express.Router();
 router.use(verificarLogin);
 
-// Finaliza a compra: lê o carrinho do usuário, cria o pedido,
-// copia os itens, calcula o total e esvazia o carrinho.
 router.post('/', async (req, res) => {
   const conexao = await pool.getConnection();
   try {
@@ -19,7 +12,7 @@ router.post('/', async (req, res) => {
 
     if (!rua || !numero || !bairro || !cidade || !estado || !cep || !forma_pagamento) {
       conexao.release();
-      return res.status(400).json({ erro: 'Preencha o endereço completo e a forma de pagamento.' });
+      return res.status(400).json({ erro: 'Preencha o endereco completo e a forma de pagamento.' });
     }
 
     const [itensCarrinho] = await conexao.query(
@@ -32,7 +25,7 @@ router.post('/', async (req, res) => {
 
     if (itensCarrinho.length === 0) {
       conexao.release();
-      return res.status(400).json({ erro: 'Seu carrinho está vazio.' });
+      return res.status(400).json({ erro: 'Seu carrinho esta vazio.' });
     }
 
     const total = itensCarrinho.reduce(
@@ -77,7 +70,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Lista o histórico de pedidos do usuário logado
 router.get('/', async (req, res) => {
   try {
     const [pedidos] = await pool.query(

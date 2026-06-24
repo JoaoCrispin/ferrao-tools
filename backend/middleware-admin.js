@@ -1,27 +1,23 @@
-// ========================================================
-// Middleware de administrador
-// Usa o middleware verificarLogin primeiro, depois confere
-// no banco se esse usuário tem is_admin = TRUE.
-// Protege as rotas em /api/admin/*
-// ========================================================
+const jwt = require('jsonwebtoken');
 
-const pool = require('./db/conexao');
+function verificarAdmin(req, res, next) {
+  const cabecalho = req.headers.authorization;
 
-async function verificarAdmin(req, res, next) {
+  if (!cabecalho || !cabecalho.startsWith('Bearer ')) {
+    return res.status(401).json({ erro: 'Acesso negado.' });
+  }
+
+  const token = cabecalho.split(' ')[1];
+
   try {
-    const [usuarios] = await pool.query(
-      'SELECT is_admin FROM usuarios WHERE id = ?',
-      [req.usuario.id]
-    );
-
-    if (usuarios.length === 0 || !usuarios[0].is_admin) {
+    const dados = jwt.verify(token, process.env.JWT_SECRET);
+    if (!dados.is_admin) {
       return res.status(403).json({ erro: 'Acesso restrito a administradores.' });
     }
-
+    req.usuario = dados;
     next();
   } catch (erro) {
-    console.error('Erro ao verificar admin:', erro);
-    res.status(500).json({ erro: 'Erro interno ao verificar permissão.' });
+    return res.status(401).json({ erro: 'Sessao expirada.' });
   }
 }
 

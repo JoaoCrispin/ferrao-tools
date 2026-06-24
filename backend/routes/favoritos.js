@@ -1,8 +1,3 @@
-// ========================================================
-// Rotas de favoritos: /api/favoritos
-// Todas exigem login (usam o middleware verificarLogin)
-// ========================================================
-
 const express = require('express');
 const pool = require('../db/conexao');
 const verificarLogin = require('../middleware-auth');
@@ -10,7 +5,6 @@ const verificarLogin = require('../middleware-auth');
 const router = express.Router();
 router.use(verificarLogin);
 
-// Lista os favoritos do usuário logado
 router.get('/', async (req, res) => {
   try {
     const [favoritos] = await pool.query(
@@ -27,7 +21,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Adiciona um produto aos favoritos
 router.post('/', async (req, res) => {
   try {
     const { produto_id } = req.body;
@@ -49,7 +42,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Remove um produto dos favoritos
 router.delete('/:produtoId', async (req, res) => {
   try {
     await pool.query(
